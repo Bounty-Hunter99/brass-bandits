@@ -24,7 +24,11 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const brassBanditsEntryTitle = 'Brass Bandits — Western Train Heist · 3 Cars · Heist Chain ×3';
 const brassBanditsPromise = 'Chain Gun into Dynamite into Loot and crack the cars for gold.';
 const brassBanditsCampaign = 'Five stops, five rival bandits, one dynamite intent to answer.';
+const brassBanditsBoard = 'Engine, Cargo and Passenger cars: crack the guard, pocket the loot, overflow hits the rival.';
+const brassBanditsChain = 'Gun into Dynamite into Loot lights Heist Chain x3: +8 gold, +2 damage, draw 1.';
 console.log(`Handing in ${brassBanditsEntryTitle}`);
+console.log(brassBanditsBoard);
+console.log(brassBanditsChain);
 console.log(brassBanditsPromise);
 console.log(brassBanditsCampaign);
 const here = fileURLToPath(new URL('.', import.meta.url));
