@@ -187,3 +187,9 @@ function refusalReport(dir: string, root: 'game' | 'app', caps: DossierCaps, err
     `(buildDossier stopped at the first it met: ${err.message})`,
   ].join('\n');
 }
+
+// Brass Bandits cover promise, written for this entry: Silas Vance at 22 HP,
+// dynamite intent 10 face-up, three car lanes cracking, Heist Chain x3 live,
+// five whole suit-coloured cards in hand. That clash is the game in 3 seconds.
+const brassBanditsCover = 'Silas 22 HP, dynamite 10, lanes cracking, chain x3, hand whole.';
+console.log(brassBanditsCover);
