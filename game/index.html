@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brass Bandits — Western Train Heist Card Duel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#160d06;overflow:hidden}
+body{font-family:Georgia,"Times New Roman",serif;color:#f7ead0}
+#wrap{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(120% 120% at 50% 0%,#4a2a12,#160d06 72%)}
+#stage{position:relative;width:1280px;height:720px;flex:none;transform-origin:center;overflow:hidden;border-radius:10px;box-shadow:0 30px 90px rgba(0,0,0,.85),0 0 0 2px #c9973f66}
+#bg{position:absolute;inset:0;background:url("assets/bg.jpg") center/cover}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,10,4,.5),rgba(22,10,4,.08) 30%,rgba(22,10,4,.28) 60%,rgba(16,7,2,.9)),radial-gradient(65% 50% at 52% 52%,transparent 42%,rgba(0,0,0,.5))}
+.panel{position:absolute;background:linear-gradient(165deg,rgba(43,24,10,.93),rgba(24,13,6,.95));border:1.5px solid #c9973f;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.6),inset 0 1px 0 #ffe2a055}
+button{font-family:inherit;cursor:pointer}button:focus-visible,.card:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+#title{position:absolute;left:16px;top:8px;z-index:6;text-shadow:0 3px 10px #000}
+#title h1{font-size:41px;letter-spacing:.05em;color:#ffe9b8;background:linear-gradient(180deg,#fff3cf,#e0aa4e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#title .sub{font-size:11.5px;letter-spacing:.3em;color:#ffd9a0}
+#hud{position:absolute;right:14px;top:10px;z-index:6;display:flex;gap:8px}
+.hudbox{padding:6px 14px;text-align:center;position:relative}.hudbox b{font-size:21px;color:#fff0cd}
+.hudbox span{display:block;font-size:9.5px;letter-spacing:.2em;color:#e8c88f}
+/* route strip: thin, never eats the board */
+#route{left:392px;top:50px;width:874px;height:72px;padding:6px 16px;z-index:4}
+#route .cap{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.26em;color:#e8c88f}
+#nodes{position:relative;display:flex;justify-content:space-between;margin-top:3px}
+#nodes::before{content:"";position:absolute;left:60px;right:60px;top:15px;border-top:3px dashed #c9973f88}
+.node{position:relative;width:150px;text-align:center;z-index:1}
+.node .orb{width:32px;height:32px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:16px;background:radial-gradient(circle at 35% 30%,#7a4a1c,#2c1808 72%);border:2px solid #8a6428}
+.node.done .orb{border-color:#57d977;box-shadow:0 0 12px #57d97788}
+.node.here .orb{width:40px;height:40px;font-size:20px;margin-top:-4px;border-color:#ffd166;box-shadow:0 0 26px #ff9a3dcc;animation:pulse 2s infinite}
+.node.locked{opacity:.6}.node .nname{font-size:12px;font-weight:700;color:#fdf0d0;text-shadow:0 2px 5px #000}
+@keyframes pulse{0%,100%{box-shadow:0 0 18px #ff9a3d99}50%{box-shadow:0 0 34px #ff9a3dee}}
+/* rival + intent: dominant left column */
+#rival{left:12px;top:122px;width:196px;height:318px;z-index:5;overflow:hidden;padding:0}
+#rival img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#rival .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,9,3,.78),transparent 30%,transparent 55%,rgba(20,9,3,.92))}
+#rival h2{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:20px;letter-spacing:.06em;color:#fff3d6;text-shadow:0 2px 8px #000}
+#rival .rt{position:absolute;left:0;right:0;top:34px;text-align:center;font-size:11px;letter-spacing:.24em;color:#ffd9a0}
+#rival .shield{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);text-align:center;background:linear-gradient(180deg,#a31f16,#641008);border:2.5px solid #ffd166;border-radius:14px 14px 34px 34px;padding:2px 26px 6px;box-shadow:0 10px 26px rgba(0,0,0,.7)}
+#rival .shield b{font-size:52px;line-height:1;color:#fff6e0;text-shadow:0 3px 0 #4d0a05}
+#rival .shield span{display:block;font-size:12px;letter-spacing:.3em;color:#ffd9a0}
+#rival .vuln{position:absolute;left:8px;top:56px;font-size:12px;background:#000a;border:1px solid #ff7a5c;border-radius:14px;padding:2px 8px;color:#ffb59d}
+#intent{left:216px;top:122px;width:158px;height:318px;z-index:5;text-align:center;padding:14px 10px;background:linear-gradient(170deg,rgba(112,24,14,.95),rgba(52,10,8,.96));border-color:#ff7a5c}
+#intent .eye{font-size:12px;letter-spacing:.3em;color:#ffb59d}
+#intent .icon{font-size:58px;margin:8px 0 2px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.7))}
+#intent .what{font-size:23px;font-weight:800;letter-spacing:.05em;color:#ffe9c9;line-height:1.15}
+#intent .dmg{font-size:56px;font-weight:800;color:#fff;line-height:1.05;text-shadow:0 3px 0 #5c0f08,0 0 26px #ff5c47}
+#intent .txt{font-size:14px;color:#ffd9c4;line-height:1.35}
+#intent .answer{margin-top:10px;font-size:12px;color:#c9f4ff;border:1px solid #39c2d788;border-radius:8px;padding:5px 6px;background:#06222c99}
+/* lanes: the clash board */
+#lanes{position:absolute;left:386px;top:126px;width:600px;z-index:4;display:flex;flex-direction:column;gap:8px}
+.lane{position:relative;height:102px;border:1.5px solid #c9973f;border-radius:10px;overflow:hidden;background:#241206;box-shadow:0 8px 22px rgba(0,0,0,.6);cursor:pointer;text-align:left;color:#f7ead0;padding:0;width:100%}
+.lane img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+.lane .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,8,2,.72),transparent 42%,rgba(18,8,2,.55))}
+.lane .lname{position:absolute;left:10px;top:8px;font-size:15px;font-weight:800;letter-spacing:.14em;color:#ffe9b8;text-shadow:0 2px 6px #000;background:#0009;border:1px solid #c9973f88;border-radius:6px;padding:2px 9px}
+.lane .guard{position:absolute;left:10px;bottom:8px;font-size:14px;font-weight:700;color:#fff;text-shadow:0 2px 6px #000}
+.lane .guard b{font-size:27px;color:#ffd166}
+.lane .loot{position:absolute;right:12px;top:8px;font-size:15px;font-weight:800;color:#ffe27a;text-shadow:0 2px 6px #000}
+.lane .open{position:absolute;right:12px;bottom:8px;font-size:13px;font-weight:800;letter-spacing:.12em;color:#7ef0a0;text-shadow:0 2px 6px #000}
+.lane.target{outline:3px solid #ffd166;box-shadow:0 0 30px #ffd166aa}
+.lane.cleared{border-color:#57d977}
+.playedmini{position:absolute;right:86px;top:9px;width:62px;height:84px;border-radius:7px;overflow:hidden;border:2px solid #ffd166;transform:rotate(3deg);box-shadow:0 8px 18px rgba(0,0,0,.7)}
+.playedmini img{width:100%;height:100%;object-fit:cover}
+.playedmini span{position:absolute;left:0;right:0;bottom:0;font-size:8.5px;font-weight:800;text-align:center;background:#000c;color:#ffe9b8;padding:1px}
+.float{position:absolute;z-index:8;font-weight:800;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 24px currentColor;pointer-events:none}
+#chainBanner{position:absolute;left:466px;top:424px;width:560px;padding:5px 20px;z-index:7;transform:rotate(-3deg);background:linear-gradient(90deg,#8a3b08,#c96a12,#8a3b08);border:2.5px solid #ffd166;border-radius:10px;padding:7px 26px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 34px #ff9a3d66}
+#chainBanner b{font-size:25px;white-space:nowrap;letter-spacing:.08em;color:#fff3d6;text-shadow:0 3px 0 #5c2704}
+#chainBanner b .x3{color:#ffe27a}
+#chainBanner>span{display:block;font-size:12px;letter-spacing:.18em;color:#ffe9c9}
+#chainBanner.dim{filter:grayscale(.75) brightness(.72)}
+/* right rail */
+#lootBox{right:12px;top:126px;width:268px;padding:11px 14px;z-index:5}
+#lootBox h3{font-size:14px;letter-spacing:.24em;color:#e8c88f;margin-bottom:6px}
+#lootBox .row{display:flex;justify-content:space-between;font-size:15px;padding:3px 0;border-bottom:1px dotted #c9973f44}
+#lootBox .row b{color:#ffe27a}
+#log{right:12px;top:302px;width:268px;padding:10px 14px;z-index:5}
+#log h3{font-size:12px;letter-spacing:.26em;color:#e8c88f;margin-bottom:4px}
+#log div{font-size:13px;line-height:1.42;padding:2.5px 0;border-bottom:1px dotted #c9973f33;color:#f3e2c2}
+#log div:first-of-type{color:#ffe9b8;font-weight:700}
+#endTurn{position:absolute;right:22px;bottom:118px;width:196px;height:104px;border-radius:50%;z-index:6;font-size:26px;font-weight:800;letter-spacing:.08em;color:#fff3d6;border:3px solid #ffd166;background:radial-gradient(circle at 50% 38%,#c33a1e,#7a1c0e 72%);box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 30px #ff5c4755}
+#endTurn small{display:block;font-size:11px;letter-spacing:.1em;color:#ffd9c4;font-weight:400}
+#helpBtn{position:absolute;right:16px;bottom:16px;z-index:6;width:38px;height:38px;border-radius:50%;border:2px solid #c9973f;background:#2c1808;color:#ffe9b8;font-size:19px;font-weight:800}
+/* player + hand: whole cards, never clipped */
+#player{left:12px;bottom:12px;width:330px;padding:10px 14px;z-index:6;display:flex;gap:12px;align-items:center}
+#player img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #c9973f;flex:none}
+#player h2{font-size:17px;color:#fff3d6}#player .pt{font-size:11.5px;color:#e8c88f;font-style:italic}
+.hpbar{height:13px;background:#1c0f05;border:1px solid #c9973f88;border-radius:7px;overflow:hidden;margin-top:5px;width:206px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#d93a2b,#ff7a5c);transition:width .4s}
+#player .nums{font-size:13px;white-space:nowrap;margin-top:4px}#player .nums b{color:#ffe27a}
+#hand{position:absolute;left:356px;bottom:10px;width:700px;height:238px;z-index:7;display:flex;justify-content:center;align-items:flex-end}
+.card{position:relative;width:150px;height:224px;flex:none;margin:0 -6px;border-radius:12px;border:2.5px solid #c9973f;overflow:hidden;text-align:left;color:#fdf6e0;background:#241206;box-shadow:0 14px 30px rgba(0,0,0,.7);transition:transform .18s,box-shadow .18s;transform-origin:50% 120%;padding:0}
+.card:hover,.card.sel{transform:translateY(-24px) rotate(0deg) scale(1.07)!important;z-index:9;box-shadow:0 22px 44px rgba(0,0,0,.8),0 0 30px #ffd16688}
+.card.cant{filter:brightness(.6) saturate(.55)}
+.card img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,8,2,.74),transparent 34%,transparent 50%,rgba(18,8,2,.95) 79%)}
+.card .cost{position:absolute;left:7px;top:7px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:800;color:#241206;background:radial-gradient(circle at 35% 30%,#fff0c0,#ffb84d 72%);border:2px solid #fff3d6;z-index:2}
+.card .suit{position:absolute;right:7px;top:8px;font-size:12px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:10px;background:#000b;z-index:2}
+.card .cname{position:absolute;left:46px;right:8px;top:38px;font-size:16.5px;font-weight:800;line-height:1.12;text-shadow:0 2px 6px #000;z-index:2}
+.card .ctext{position:absolute;left:10px;right:10px;bottom:30px;font-size:13px;line-height:1.32;text-shadow:0 1px 4px #000;z-index:2}
+.card .cfoot{position:absolute;left:10px;right:10px;bottom:7px;display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.14em;z-index:2}
+.card .power{font-size:17px;font-weight:800;color:#ffd166}
+.card .key{position:absolute;right:8px;top:34px;font-size:11px;border:1px solid #ffd16688;border-radius:4px;padding:0 5px;background:#000a;z-index:2}
+#toast{position:absolute;left:50%;top:452px;transform:translateX(-50%);z-index:11;font-size:21px;font-weight:800;color:#ffe9b8;text-shadow:0 3px 12px #000;opacity:0;transition:opacity .25s;pointer-events:none}
+.overlay{position:absolute;inset:0;z-index:20;display:none;place-items:center;background:linear-gradient(180deg,rgba(16,7,2,.45),rgba(16,7,2,.82))}
+.overlay.show{display:grid}
+.sheet{position:relative;width:900px;padding:32px 48px 28px;text-align:center}
+.sheet h1{font-size:66px;letter-spacing:.05em;background:linear-gradient(180deg,#fff3cf,#e0aa4e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sheet .sub{letter-spacing:.36em;color:#ffd9a0;font-size:14px;margin:6px 0 12px}
+.sheet p{font-size:17px;line-height:1.55;color:#f3e2c2}
+.rules{display:flex;gap:14px;margin:16px 0 4px;text-align:left}
+.rule{flex:1;border:1px solid #c9973f77;border-radius:10px;padding:12px 14px;background:#24120699}
+.rule b{color:#ffd166;font-size:15.5px}.rule div{font-size:13.5px;line-height:1.45;margin-top:4px;color:#f3e2c2}
+.bigbtn{margin-top:18px;font-size:23px;font-weight:800;letter-spacing:.1em;padding:13px 42px;border-radius:14px;border:2.5px solid #ffd166;color:#fff3d6;background:linear-gradient(180deg,#a34a10,#5c2704);box-shadow:0 12px 30px rgba(0,0,0,.6)}
+#rewardCards{display:flex;gap:22px;justify-content:center;margin-top:18px}
+#rewardCards .card{width:188px;height:266px;margin:0}
+.rewardTile{width:188px;height:266px;border-radius:12px;border:2.5px solid #c9973f;background:linear-gradient(165deg,#4a2a12,#241206);padding:24px 16px;cursor:pointer;color:#fdf6e0}
+.rewardTile .ricon{font-size:60px}.rewardTile h3{font-size:20px;margin:10px 0 8px;color:#ffe9b8}
+.rewardTile div{font-size:14.5px;line-height:1.5}
+.stats{display:flex;gap:16px;justify-content:center;margin-top:16px}
+.stats div{border:1px solid #c9973f77;border-radius:10px;padding:10px 22px;background:#24120699}
+.stats b{font-size:30px;color:#ffe9b8;display:block}.stats span{font-size:11px;letter-spacing:.2em;color:#e8c88f;text-transform:uppercase}
+</style></head>
+<body><div id="wrap"><div id="stage">
+<div id="bg"></div>
+<div id="title"><h1>BRASS BANDITS</h1><div class="sub">WESTERN TRAIN HEIST — CARD DUEL</div></div>
+<div id="hud"></div><div id="route" class="panel"></div>
+<div id="rival" class="panel"></div><div id="intent" class="panel"></div>
+<div id="lanes"></div><div id="chainBanner"></div>
+<div id="lootBox" class="panel"></div><div id="log" class="panel"></div>
+<button id="endTurn">END TURN<small>key E · rival acts</small></button>
+<button id="helpBtn" title="How to play (H)">?</button>
+<div id="player" class="panel"></div><div id="hand"></div>
+<div id="toast"></div><div id="overlay" class="overlay"></div>
+</div></div>
+<script type="module" src="src/main.js"></script>
+</body></html>
